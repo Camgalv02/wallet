@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor de Ahorros</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100dvh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #2d3748;
+            font-weight: 700;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 101, 101, 0.4);
+        }
+
+        .stats-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card.initial {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-card.deposited {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .stat-card.remaining {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .history-section {
+            margin-bottom: 20px;
+        }
+
+        .history-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .deposit-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+
+        .deposit-item:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .deposit-info {
+            flex: 1;
+        }
+
+        .deposit-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 3px;
+        }
+
+        .deposit-date {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .btn-delete {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-delete .text {
+            display: inline;
+        }
+
+        .btn-delete:hover {
+            background: #fc8181;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+
+            .input-container {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .btn-delete .text {
+                display: none;
+            }
+
+            .btn-delete {
+                padding: 10px;
+                font-size: 18px;
+                min-width: auto;
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="icon">💰</div>
+                <h1>Monitor de Ahorros</h1>
+            </div>
+
+            <div id="initialSetup">
+                <div class="input-group">
+                    <label>Monto Inicial de Ahorro</label>
+                    <div class="input-container">
+                        <input type="number" id="initialInput" placeholder="Ingresa el monto inicial">
+                        <button class="btn-primary" onclick="saveInitialAmount()">Guardar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mainContent" class="hidden">
+                <div class="stats-grid">
+                    <div class="stat-card initial">
+                        <div class="stat-label">Monto Inicial</div>
+                        <div class="stat-value" id="initialAmount">$0</div>
+                    </div>
+                    <div class="stat-card deposited">
+                        <div class="stat-label">Total Depositado</div>
+                        <div class="stat-value" id="totalDeposited">$0</div>
+                    </div>
+                    <div class="stat-card remaining">
+                        <div class="stat-label">Restante</div>
+                        <div class="stat-value" id="remainingAmount">$0</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Agregar Nuevo Depósito</label>
+                    <div class="input-container">
+                        <input type="number" id="depositInput" placeholder="Monto a descontar">
+                        <button class="btn-success" onclick="addDeposit()">➕ Agregar</button>
+                    </div>
+                </div>
+
+                <div class="history-section" id="historySection">
+                    <div class="history-title">📈 Historial de Depósitos</div>
+                    <div class="history-list" id="historyList"></div>
+                </div>
+
+                <button class="btn-danger" onclick="resetAll()">Reiniciar Todo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let initialAmount = 0;
+        let deposits = [];
+
+        function loadData() {
+            const savedInitial = localStorage.getItem('initialAmount');
+            const savedDeposits = localStorage.getItem('deposits');
+
+            if (savedInitial) {
+                initialAmount = parseFloat(savedInitial);
+                document.getElementById('initialSetup').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('hidden');
+                updateDisplay();
+            }
+
+            if (savedDeposits) {
+                deposits = JSON.parse(savedDeposits);
+                updateDisplay();
+            }
+        }
+
+        function saveInitialAmount() {
+            const input = document.getElementById('initialInput');
+            const amount = parseFloat(input.value);
+
+            if (amount && amount > 0) {
+                initialAmount = amount;
+                localStorage.setItem('initialAmount', amount);
+                document.getElementById('initialSetup').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('hidden');
+                updateDisplay();
+            } else {
+                alert('Por favor ingresa un monto válido');
+            }
+        }
+
+        function addDeposit() {
+            const input = document.getElementById('depositInput');
+            const amount = parseFloat(input.value);
+
+            if (amount && amount > 0) {
+                const deposit = {
+                    id: Date.now(),
+                    amount: amount,
+                    date: new Date().toLocaleDateString('es-AR')
+                };
+
+                deposits.push(deposit);
+                localStorage.setItem('deposits', JSON.stringify(deposits));
+                input.value = '';
+                updateDisplay();
+            } else {
+                alert('Por favor ingresa un monto válido');
+            }
+        }
+
+        function deleteDeposit(id) {
+            deposits = deposits.filter(d => d.id !== id);
+            localStorage.setItem('deposits', JSON.stringify(deposits));
+            updateDisplay();
+        }
+
+        function resetAll() {
+            if (confirm('¿Estás seguro de que deseas reiniciar todo?')) {
+                localStorage.removeItem('initialAmount');
+                localStorage.removeItem('deposits');
+                initialAmount = 0;
+                deposits = [];
+                document.getElementById('initialSetup').classList.remove('hidden');
+                document.getElementById('mainContent').classList.add('hidden');
+                document.getElementById('initialInput').value = '';
+            }
+        }
+
+        function formatCurrency(amount) {
+            return '$' + amount.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function updateDisplay() {
+            const totalDeposited = deposits.reduce((sum, d) => sum + d.amount, 0);
+            const remaining = initialAmount - totalDeposited;
+
+            document.getElementById('initialAmount').textContent = formatCurrency(initialAmount);
+            document.getElementById('totalDeposited').textContent = formatCurrency(totalDeposited);
+            document.getElementById('remainingAmount').textContent = formatCurrency(remaining);
+
+            const historyList = document.getElementById('historyList');
+            const historySection = document.getElementById('historySection');
+
+            if (deposits.length === 0) {
+                historySection.classList.add('hidden');
+            } else {
+                historySection.classList.remove('hidden');
+                historyList.innerHTML = deposits.map(deposit => `
+                    <div class="deposit-item">
+                        <div class="deposit-info">
+                            <div class="deposit-amount">${formatCurrency(deposit.amount)}</div>
+                            <div class="deposit-date">${deposit.date}</div>
+                        </div>
+                        <button class="btn-delete" onclick="deleteDeposit(${deposit.id})">🗑️<span class="text"> Eliminar</span></button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Cargar datos al iniciar
+        loadData();
+    </script>
+</body>
+</html>
